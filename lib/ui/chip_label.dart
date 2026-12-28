@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:chips_and_triks/models/chip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Отдельный чип (FilterChip).
 class ChipLabel extends StatelessWidget {
@@ -19,7 +22,14 @@ class ChipLabel extends StatelessWidget {
     return FilterChip(
       label: Text(chip.title),
       selected: selected,
-      onSelected: (bool _) => onToggle(),
+      onSelected: (bool isSelected) {
+        if (isSelected) {
+          unawaited(HapticFeedback.selectionClick());
+        } else {
+          unawaited(HapticFeedback.lightImpact());
+        }
+        onToggle();
+      },
     );
   }
 }

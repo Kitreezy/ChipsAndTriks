@@ -5,6 +5,7 @@ class AppStrings {
   // Общие
   static const String appTitle = 'Чипы';
   static const String regenerate = 'Перегенерировать';
+  static const String themeToggle = 'Сменить тему';
 
   // Вкладки
   static const String allChipsTab = 'Все чипы';
@@ -15,9 +16,12 @@ class AppStrings {
   static const String recentSearches = 'Недавние запросы';
   static const String noSearchResults = 'Ничего не найдено';
 
+  // Список чипов
+  static const String showLess = 'Свернуть';
+
   // Пустое состояние «Выбранные»
-  static const String emptySelectedTitle = 'Ничего не обнаружено 👀';
-  static const String emptySelectedSubtitle = 'Но мы уже стараемся это исправить ✨';
+  static const String emptySelectedTitle = 'Ничего не выбрано';
+  static const String emptySelectedSubtitle = 'Выберите чипы во вкладке «Все чипы»';
 
   // Снятие чипа
   static const String chipRemoved = 'Чип снят';
