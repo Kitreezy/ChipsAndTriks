@@ -1,30 +1,24 @@
-import 'package:flutter/foundation.dart';
-
-import 'package:chips_and_triks/l10n/app_strings.dart';
-import 'package:chips_and_triks/generation/chip_generator.dart';
-import 'package:chips_and_triks/models/chip.dart';
-import 'package:chips_and_triks/state/chips_state.dart';
-import 'package:chips_and_triks/models/word_set.dart';
 import 'package:chips_and_triks/data/word_loader.dart';
+import 'package:chips_and_triks/generation/chip_generator.dart';
+import 'package:chips_and_triks/l10n/app_strings.dart';
+import 'package:chips_and_triks/models/chip.dart';
+import 'package:chips_and_triks/models/word_set.dart';
 import 'package:chips_and_triks/models/words_exception.dart';
-
+import 'package:chips_and_triks/state/chips_state.dart';
+import 'package:flutter/foundation.dart';
 
 /// Создаёт генератор для загруженного набора слов.
 typedef ChipGeneratorFactory = ChipGenerator Function(WordSet words);
 
 /// Модель состояния приложения: загрузка, выбор, перегенерация.
-///
-/// Единственный владелец состояния. Изменения публикуются через
-/// [notifyListeners]; подписка UI — через [ListenableBuilder].
 class ChipsController extends ChangeNotifier {
   ChipsController({
-    required WordLoader loader,
-    required ChipGeneratorFactory generatorFactory,
-  })  : _loader = loader,
-        _generatorFactory = generatorFactory;
+    required this.loader,
+    required this.generatorFactory,
+  });
 
-  final WordLoader _loader;
-  final ChipGeneratorFactory _generatorFactory;
+  final WordLoader loader;
+  final ChipGeneratorFactory generatorFactory;
 
   ChipsState _state = const ChipsLoading();
   ChipGenerator? _generator;
@@ -35,10 +29,10 @@ class ChipsController extends ChangeNotifier {
   /// Текущее состояние.
   ChipsState get state => _state;
 
-  /// Сколько раз выполнялась перегенерация (0 — начальная загрузка).
+  /// Сколько раз выполнялась перегенерация.
   int get generation => _generation;
 
-  /// Количество выбранных чипов (0 вне [ChipsLoaded]).
+  /// Количество выбранных чипов.
   int get selectedCount {
     final ChipsState s = _state;
     return s is ChipsLoaded ? s.selected.length : 0;
@@ -51,8 +45,6 @@ class ChipsController extends ChangeNotifier {
   }
 
   /// Загружает слова и генерирует начальный набор.
-  ///
-  /// Выполняет операцию заново при каждом вызове (для повтора после ошибки).
   Future<void> load() async {
     if (_isLoading) return;
     _isLoading = true;
@@ -62,8 +54,8 @@ class ChipsController extends ChangeNotifier {
     _notify();
 
     try {
-      final WordSet words = await _loader.load();
-      final ChipGenerator generator = _generatorFactory(words);
+      final WordSet words = await loader.load();
+      final ChipGenerator generator = generatorFactory(words);
       _generator = generator;
       _state = ChipsLoaded(
         chips: generator.generate(),
@@ -77,12 +69,10 @@ class ChipsController extends ChangeNotifier {
     _notify();
   }
 
-  /// Генерирует новый случайный набор, сохраняя выбранные чипы,
-  /// которые присутствуют в новом наборе.
+  /// Генерирует новый случайный набор, сохраняя выбранные чипы.
   void regenerate() {
     final ChipsState current = _state;
     if (current is! ChipsLoaded) return;
-    // Инвариант: state Loaded ⇔ _generator задан.
     final ChipGenerator generator = _generator!;
 
     final List<ChipItem> newChips = generator.generate();
