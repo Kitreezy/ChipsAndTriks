@@ -19,7 +19,7 @@ class AllChipsTab extends StatefulWidget {
 }
 
 class _AllChipsTabState extends State<AllChipsTab> {
-  static const int _previewCount = 10;
+  static const int _previewCount = 3;
   static const int _maxRecentSearches = 5;
 
   final TextEditingController _searchController = TextEditingController();
@@ -159,45 +159,16 @@ class _AllChipsTabState extends State<AllChipsTab> {
   }
 
   Widget _buildChipsArea(List<ChipItem> chips) {
-    final Widget content;
     if (chips.isEmpty) {
-      content = const EmptyState(
+      return const EmptyState(
         icon: Icons.search_off_rounded,
         title: AppStrings.noSearchResults,
       );
-    } else if (_expanded) {
-      content = _buildExpandedList(chips);
-    } else {
-      content = _buildPreviewStrip(chips);
     }
-
-    if (widget.controller.generation == 0 || chips.isEmpty) {
-      return content;
+    if (_expanded) {
+      return _buildExpandedList(chips);
     }
-    return Stack(
-      children: <Widget>[
-        content,
-        Positioned.fill(
-          child: IgnorePointer(child: _buildFlashOverlay()),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFlashOverlay() {
-    return TweenAnimationBuilder<double>(
-      key: ValueKey<int>(widget.controller.generation),
-      tween: Tween<double>(begin: 0.5, end: 0),
-      duration: const Duration(milliseconds: 400),
-      builder: (BuildContext context, double value, Widget? child) {
-        return ColoredBox(
-          color: Theme.of(context)
-              .colorScheme
-              .primary
-              .withValues(alpha: value),
-        );
-      },
-    );
+    return _buildPreviewStrip(chips);
   }
 
   Widget _buildExpandedList(List<ChipItem> chips) {

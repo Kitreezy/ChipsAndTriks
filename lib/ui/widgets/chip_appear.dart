@@ -2,13 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-/// Появление чипа.
+/// Обёртка появления чипа: плавное проявление со сдвигом и масштабом.
 class ChipAppear extends StatefulWidget {
-  const ChipAppear({
-    super.key,
-    required this.delay,
-    required this.child,
-  });
+  const ChipAppear({super.key, required this.delay, required this.child});
 
   final Duration delay;
   final Widget child;
@@ -22,22 +18,27 @@ class _ChipAppearState extends State<ChipAppear>
   late final AnimationController _controller;
   late final Animation<double> _opacity;
   late final Animation<Offset> _slide;
+  late final Animation<double> _scale;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    const Curve curve = Curves.easeOutCubic;
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 300),
     );
-    const Curve curve = Curves.easeOutCubic;
-    _opacity = CurvedAnimation(parent: _controller, curve: curve);
+    final CurvedAnimation curved = CurvedAnimation(
+      parent: _controller,
+      curve: curve,
+    );
+    _opacity = curved;
     _slide = Tween<Offset>(
-      begin: const Offset(0, 0.35),
+      begin: const Offset(0, 0.5),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: curve));
-
+    ).animate(curved);
+    _scale = Tween<double>(begin: 0.85, end: 1).animate(curved);
     if (widget.delay == Duration.zero) {
       unawaited(_controller.forward());
     } else {
@@ -58,7 +59,10 @@ class _ChipAppearState extends State<ChipAppear>
       opacity: _opacity,
       child: SlideTransition(
         position: _slide,
-        child: widget.child,
+        child: ScaleTransition(
+          scale: _scale,
+          child: widget.child,
+        ),
       ),
     );
   }
